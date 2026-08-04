@@ -1,6 +1,6 @@
 # Bitfocus Buttons — Containerized
 
-A portable OCI/Docker image for the headless **Bitfocus Buttons 1.6.7** build.
+A portable OCI/Docker image for the headless **Bitfocus Buttons** build.
 Build once, push to any registry, run anywhere Docker or Podman runs.
 
 ## What's in here
@@ -110,11 +110,6 @@ Things to know about bind mounts:
 
 - **Container path must be exactly `/home/buttons/.config/bitfocus-buttons`.**
   That is the only directory the app persists.
-- **SELinux:** on an Enforcing system, add `:z` to the mount
-  (`-v /srv/buttons-data:/home/buttons/.config/bitfocus-buttons:z`), or set the
-  SELinux option to *shared* in Cockpit. Without it the container gets
-  "Permission denied" and can't even read the directory. Not needed if SELinux
-  is Permissive/Disabled.
 - **Rootless ownership:** under rootless Podman the app's `buttons` user (UID
   1000 in the container) maps to a high host subuid (e.g. `525287`), so the files
   in your host directory show up owned by that number, not your user. That's
@@ -177,7 +172,7 @@ single `*.tar.gz` is present. **To ship a new Buttons release:**
 
 ### Upgrading to a new version
 
-From 1.7.x on, Buttons keeps a **separate master database per version**
+Buttons keeps a **separate master database per version**
 (`database-1_7_1`, `database-1_6_7`, …) and will not guess which one to carry
 forward. The first boot of a new version against an existing volume therefore
 stops with:
