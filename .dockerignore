@@ -1,0 +1,6 @@
+# Keep the build context small: only the app tarball is needed by the build.
+# Exclude any extracted copy of the app so it is not uploaded as build context.
+bitfocus-buttons-linux-x64/
+*.md
+docker-compose.yml
+.git
