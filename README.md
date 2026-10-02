@@ -19,7 +19,7 @@ Bitfocus Buttons ships as a bundle of Go microservices + two Node runtimes
 orchestrated by `watchdog-cli`. It is **self-contained except for two things it
 expects from the OS**: PostgreSQL 17 and Valkey (Redis fork; required from 1.8).
 
-- **Base image is Debian (bookworm).** The upstream binaries are Debian/Ubuntu
+- **Base image is Debian (trixie).** The upstream binaries are Debian/Ubuntu
   builds and `processes.json` hardcodes the PostgreSQL path
   `/usr/lib/postgresql/17/bin/`. A RHEL/Rocky base would mismatch both. Debian +
   the official PGDG PostgreSQL 17 package line up exactly.
@@ -81,7 +81,7 @@ docker run -d --name bitfocus-buttons \
 - **Change the port:** set `-e PORT=8000` (HTTPS becomes `PORT+3`). Remember to
   map the matching host ports.
 - **Extra `watchdog-cli` flags** go as the command, e.g.
-  `... bitfocus-buttons:1.7.1 --publicHostname buttons.example.com`.
+  `... bitfocus-buttons:1.8.2 --publicHostname buttons.example.com`.
 - **Pick a configuration to import:** set `-e MIGRATE=<number>` for one boot —
   see [Upgrading to a new version](#upgrading-to-a-new-version).
 
@@ -180,7 +180,7 @@ stops with:
 ```
 Configurations you can import (use --migrate <number> with the number shown):
  * 1: database-1_6_7 (v1.6.7+5637-stable-cab608da)
-This is your first time running version 1.7.1+... of Buttons.
+This is your first time running version 1.8.2+... of Buttons.
 Inhibiting further progress due to SQL migration or config options to be set
 ```
 
@@ -198,7 +198,7 @@ That is expected — it's waiting for you to choose. To answer it:
      -p 4440:4440 -p 4443:4443 \
      -e MIGRATE=1 \
      -v buttons-config:/home/buttons/.config/bitfocus-buttons \
-     bitfocus-buttons:1.7.1
+     bitfocus-buttons:1.8.2
    ```
 
    With compose, uncomment `MIGRATE:` under `environment:` and `up -d`.
