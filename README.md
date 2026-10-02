@@ -17,7 +17,7 @@ Build once, push to any registry, run anywhere Docker or Podman runs.
 
 Bitfocus Buttons ships as a bundle of Go microservices + two Node runtimes
 orchestrated by `watchdog-cli`. It is **self-contained except for two things it
-expects from the OS**: PostgreSQL 17 and Redis.
+expects from the OS**: PostgreSQL 17 and Valkey (Redis fork; required from 1.8).
 
 - **Base image is Debian (bookworm).** The upstream binaries are Debian/Ubuntu
   builds and `processes.json` hardcodes the PostgreSQL path
@@ -36,7 +36,7 @@ expects from the OS**: PostgreSQL 17 and Redis.
   (crash, force-kill, host reboot) can't wedge the database (see *Always stop the
   container gracefully* below).
 - **`STOPSIGNAL SIGINT`** matches the upstream systemd unit so `docker stop`
-  shuts PostgreSQL/Redis down cleanly.
+  shuts PostgreSQL/Valkey down cleanly.
 
 All state — config, the PostgreSQL database, logs, downloaded modules — lives in
 `/home/buttons/.config/bitfocus-buttons`, exposed as a volume.
@@ -121,7 +121,7 @@ Things to know about bind mounts:
 ### Always stop the container gracefully
 
 Stop with Cockpit's **Stop** button or `docker stop` / `podman stop` — these send
-`SIGINT`, which lets PostgreSQL and Redis shut down cleanly. **Avoid Force-kill.**
+`SIGINT`, which lets PostgreSQL and Valkey shut down cleanly. **Avoid Force-kill.**
 A hard kill leaves PostgreSQL's socket lock file (`.s.PGSQL.15432.lock`) behind in
 the data directory; because that file lives on the persistent volume/bind mount
 and records a PID, a restart (where PIDs reset) can collide with an unrelated live

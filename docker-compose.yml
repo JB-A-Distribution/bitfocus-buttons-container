@@ -4,7 +4,7 @@
 # volume for persistent config/database and the editor exposed on host :4440.
 services:
   buttons:
-    image: bitfocus-buttons:1.7.1
+    image: bitfocus-buttons:1.8.2
     build:
       context: .
       dockerfile: Containerfile

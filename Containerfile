@@ -8,9 +8,9 @@
 # must come from the official PGDG repo (matching that path exactly).
 #
 # The app bundles its own Node 18 + Node 22 runtimes and every Go microservice;
-# from the OS it only needs: PostgreSQL 17, Redis, and a couple of shared libs.
+# from the OS it only needs: PostgreSQL 17, Valkey, and a couple of shared libs.
 
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=en_US.UTF-8 \
@@ -28,10 +28,10 @@ RUN set -eux; \
     install -d /usr/share/postgresql-common/pgdg; \
     curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
         -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc; \
-    echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] http://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" \
+    echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] http://apt.postgresql.org/pub/repos/apt trixie-pgdg main" \
         > /etc/apt/sources.list.d/pgdg.list; \
     apt-get update; \
-    apt-get install -y --no-install-recommends postgresql-17 redis-server; \
+    apt-get install -y --no-install-recommends postgresql-17 valkey-server; \
     # Generate the UTF-8 locale PostgreSQL's initdb needs
     sed -i 's/^# *\(en_US.UTF-8\)/\1/' /etc/locale.gen; \
     locale-gen; \
@@ -64,7 +64,7 @@ VOLUME ["/home/buttons/.config/bitfocus-buttons"]
 EXPOSE 4440 4443
 
 # The systemd unit shipped upstream stops the app with SIGINT; match that so
-# `docker stop` shuts PostgreSQL/Redis down cleanly instead of SIGKILL.
+# `docker stop` shuts PostgreSQL/Valkey down cleanly instead of SIGKILL.
 STOPSIGNAL SIGINT
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
