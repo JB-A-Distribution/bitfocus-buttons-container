@@ -4,7 +4,7 @@
 # volume for persistent config/database and the editor exposed on host :4440.
 services:
   buttons:
-    image: bitfocus-buttons:1.8.3
+    image: bitfocus-buttons:1.10.4
     build:
       context: .
       dockerfile: Containerfile
@@ -15,11 +15,14 @@ services:
     ports:
       - "4440:4440"   # HTTP editor
       - "4443:4443"   # HTTPS editor
+      - "19004:19004" # NMOS
     # environment:
     #   PORT: 4440              # change the in-container HTTP port if you like
     #   LISTEN_ADDRESS: 0.0.0.0
-    #   MIGRATE: 1              # one-shot: import config #1 from the list the logs print
-    #                           # on a version upgrade (0 = start empty). Remove after.
+    #   MIGRATE_FROM: database-1_8_6  # one-shot: on a version upgrade, import this
+    #                                 # database (name from the list the logs print).
+    #   MIGRATE: 1              # ...or by its number in that list (0 = start empty).
+    #                           # Set only one of the two, and remove it after.
     # command: ["--publicHostname", "buttons.example.com"]  # extra watchdog-cli flags
     volumes:
       - buttons-config:/home/buttons/.config/bitfocus-buttons
