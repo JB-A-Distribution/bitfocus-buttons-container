@@ -60,8 +60,14 @@ COPY *.tar.gz /tmp/
 # --build-arg ENABLE_UPDATER=1 to keep it. The edit uses the bundled Node 22.
 ARG ENABLE_UPDATER=0
 RUN set -eux; \
-    tar xzf /tmp/*.tar.gz --strip-components=1 -C /opt/bitfocus-buttons; \
-    rm -f /tmp/*.tar.gz; \
+    # BuildKit lets the COPY wildcard above match nothing, so check here.
+    set -- /tmp/*.tar.gz; \
+    if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then \
+        echo "ERROR: put exactly one bitfocus-buttons-linux-x64-*.tar.gz next to the Containerfile (found: $*)" >&2; \
+        exit 1; \
+    fi; \
+    tar xzf "$1" --strip-components=1 -C /opt/bitfocus-buttons; \
+    rm -f "$1"; \
     if [ "$ENABLE_UPDATER" != "1" ]; then \
         ./runtimes/node22/bin/node -e ' \
             const fs = require("fs"); \
