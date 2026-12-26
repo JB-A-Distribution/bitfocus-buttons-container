@@ -49,7 +49,24 @@ ARGS=()
 # with an empty configuration), then unset it again. The flag is only consulted
 # when a choice is pending, but leaving a stale number set means the *next*
 # upgrade would silently auto-import whatever happens to be #1 in its list.
-if [ -n "${MIGRATE:-}" ]; then
+#
+# Alternatively (1.10+), set MIGRATE_FROM to the exact database name from that
+# list (e.g. database-1_8_6). That can't pick the wrong entry if the list order
+# changes, so prefer it. MIGRATE and MIGRATE_FROM can't be combined.
+if [ -n "${MIGRATE:-}" ] && [ -n "${MIGRATE_FROM:-}" ]; then
+    echo "[entrypoint] Set MIGRATE or MIGRATE_FROM, not both." >&2
+    exit 1
+fi
+if [ -n "${MIGRATE_FROM:-}" ]; then
+    if ! [[ "$MIGRATE_FROM" =~ ^[A-Za-z0-9_.-]+$ ]]; then
+        echo "[entrypoint] MIGRATE_FROM must be a database name like database-1_8_6, got: '${MIGRATE_FROM}'" >&2
+        exit 1
+    fi
+    echo "[entrypoint] MIGRATE_FROM=${MIGRATE_FROM} — passing '--migrate-from ${MIGRATE_FROM}' to watchdog-cli."
+    echo "[entrypoint] Remove MIGRATE_FROM from the container's environment once the import has completed."
+    ARGS+=(--migrate-from "$MIGRATE_FROM")
+    gosu buttons touch "${CONFIG_DIR}/.docker-initialized"
+elif [ -n "${MIGRATE:-}" ]; then
     if ! [[ "$MIGRATE" =~ ^[0-9]+$ ]]; then
         echo "[entrypoint] MIGRATE must be a number (the one shown in the importable list), got: '${MIGRATE}'" >&2
         exit 1
@@ -73,4 +90,9 @@ if [ "$#" -gt 0 ]; then
 fi
 
 echo "[entrypoint] Starting Bitfocus Buttons on ${ADDR}:${PORT} (HTTPS ${ADDR}:$((PORT + 3)))"
+# Don't leak PORT/LISTEN_ADDRESS into the app's environment: watchdog-cli gets
+# them as arguments and hands them to app-www itself, but every child inherits
+# the env, and since 1.8 the NMOS registry (app-registry) listens on $PORT when
+# set — stealing 4440 from app-www (EADDRINUSE crash loop).
+export -n PORT LISTEN_ADDRESS
 exec gosu buttons ./watchdog-cli "${ARGS[@]}" "$ADDR" "$PORT"
